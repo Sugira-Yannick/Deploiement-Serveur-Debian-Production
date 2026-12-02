@@ -47,13 +47,17 @@ chain input {
 | ![LVM](Images/5.1-LVM-lsblk.png) | ![Lynis](Images/7.3-Lynis-Score.png) |
 | Volumes chiffrés | Score Lynis |
 
-Sortie brute de l'audit : [`Résultats-Audit-lynis.txt`](R%C3%A9sultats-Audit-lynis.txt). Les suggestions restantes et leur traitement sont dans le plan d'amélioration en fin de dossier.
+Sortie brute de l'audit : [`docs/audit-lynis.txt`](docs/audit-lynis.txt). Les suggestions restantes et leur traitement sont dans le plan d'amélioration en fin de dossier.
 
 ## Contenu du dépôt
 
 ```text
-index.html                 dossier technique complet
-Résultats-Audit-lynis.txt  rapport Lynis
-TP-Linux-2.txt             énoncé et notes de travail
-Images/                    captures de chaque étape
+index.html               dossier technique complet
+docs/audit-lynis.txt     sortie brute de l'audit Lynis
+docs/enonce-tp-linux.txt énoncé et notes de travail
+Images/                  captures de chaque étape
 ```
+
+## Licence
+
+Documentation sous licence [CC BY-NC-SA 4.0](LICENSE).
