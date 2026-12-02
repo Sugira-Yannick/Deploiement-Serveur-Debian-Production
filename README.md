@@ -1,2 +1,59 @@
-# D-ploiement-Serveur-Debian-Production
-Projet de déploiement d'un serveur de production sous debian 13
+# Serveur Debian 13 de production
+
+Installation minimale puis durcissement complet d'un serveur Debian 13 : SSH par clé, noyau, pare-feu nftables, Fail2ban, sudo par rôles, LVM chiffré LUKS2, GRUB protégé, audit Lynis.
+
+**Dossier en ligne :** https://sugira-yannick.github.io/Deploiement-Serveur-Debian-Production/
+
+| | |
+|---|---|
+| Système | Debian 13, sans interface graphique |
+| Date | 22 janvier 2026 |
+| Référentiels | ISO 27001/27002, ITIL, RGPD, NIST CSF |
+| Audit | Lynis, hardening index 72 |
+
+## Démarche
+
+Préparation, configuration, sécurisation, validation. Chaque réglage est justifié dans le dossier par la mesure ISO 27002 qu'il couvre.
+
+| Couche | Mesures |
+|---|---|
+| Réseau | IP statique, `rp_filter`, redirections et source routing coupés, SYN cookies |
+| SSH | port 2222, root interdit, clés ed25519 uniquement, `AllowUsers`, 3 essais, forwarding désactivé |
+| Pare-feu | nftables `policy drop`, SSH limité à 10 nouvelles connexions/min, journalisation des rejets |
+| Force brute | Fail2ban sur SSH |
+| Comptes | `pam_pwquality` (12 caractères), sudo par rôles dans `/etc/sudoers.d/roles` |
+| Stockage | LVM sur LUKS2, montage via `crypttab` / `fstab` |
+| Démarrage | GRUB protégé par mot de passe |
+| Noyau | ASLR complet, `kptr_restrict`, `dmesg_restrict` |
+
+Extrait de la politique nftables :
+
+```nft
+chain input {
+  type filter hook input priority 0; policy drop;
+  iif lo accept
+  ct state established,related accept
+  tcp dport 2222 ct state new limit rate 10/minute accept
+  limit rate 5/minute log prefix "NFT DROP: "
+}
+```
+
+## Validation
+
+| | |
+|---|---|
+| ![Règles nftables](Images/3.2-nftables-Rules.png) | ![Fail2ban](Images/4.3-fail2ban-Status.png) |
+| Règles actives | Fail2ban en service |
+| ![LVM](Images/5.1-LVM-lsblk.png) | ![Lynis](Images/7.3-Lynis-Score.png) |
+| Volumes chiffrés | Score Lynis |
+
+Sortie brute de l'audit : [`Résultats-Audit-lynis.txt`](R%C3%A9sultats-Audit-lynis.txt). Les suggestions restantes et leur traitement sont dans le plan d'amélioration en fin de dossier.
+
+## Contenu du dépôt
+
+```text
+index.html                 dossier technique complet
+Résultats-Audit-lynis.txt  rapport Lynis
+TP-Linux-2.txt             énoncé et notes de travail
+Images/                    captures de chaque étape
+```
