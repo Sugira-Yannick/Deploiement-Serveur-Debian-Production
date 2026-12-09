@@ -1,3 +1,5 @@
+![Serveur Debian de production](https://repository-images.githubusercontent.com/1142085389/40859bdd-4245-4fbf-874d-a74830f56583)
+
 # Serveur Debian 13 de production
 
 Installation minimale puis durcissement complet d'un serveur Debian 13 : SSH par clé, noyau, pare-feu nftables, Fail2ban, sudo par rôles, LVM chiffré LUKS2, GRUB protégé, audit Lynis.
