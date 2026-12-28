@@ -6,6 +6,9 @@ Installation minimale puis durcissement complet d'un serveur Debian 13 : SSH par
 
 **Dossier en ligne :** https://sugira-yannick.github.io/Deploiement-Serveur-Debian-Production/
 
+**Anatomy interactive :** https://sugira-yannick.github.io/Deploiement-Serveur-Debian-Production/Serveur_Debian_Anatomy.html
+30 briques en 8 zones, 8 trajets simulés et des captures reconstituées, de l'installation à l'audit.
+
 | | |
 |---|---|
 | Système | Debian 13, sans interface graphique |
@@ -62,10 +65,11 @@ sudo ./scripts/setup-server.sh <compte_admin>
 ## Contenu du dépôt
 
 ```text
-index.html               dossier technique complet
-scripts/setup-server.sh  script de déploiement
-docs/audit-lynis.txt     sortie brute du premier audit Lynis
-Images/                  captures de chaque étape
+index.html                   dossier technique complet
+Serveur_Debian_Anatomy.html  Anatomy interactive du serveur
+scripts/setup-server.sh      script de déploiement
+docs/audit-lynis.txt         sortie brute du premier audit Lynis
+Images/                      captures de chaque étape
 ```
 
 ## Licence
