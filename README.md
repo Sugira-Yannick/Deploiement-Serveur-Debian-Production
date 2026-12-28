@@ -11,7 +11,7 @@ Installation minimale puis durcissement complet d'un serveur Debian 13 : SSH par
 | Système | Debian 13, sans interface graphique |
 | Date | 22 janvier 2026 |
 | Référentiels | ISO 27001/27002, ITIL, RGPD, NIST CSF |
-| Audit | Lynis, hardening index 72 |
+| Audit | Lynis, hardening index 72 puis 80 après corrections |
 
 ## Démarche
 
@@ -20,10 +20,10 @@ Préparation, configuration, sécurisation, validation. Chaque réglage est just
 | Couche | Mesures |
 |---|---|
 | Réseau | IP statique, `rp_filter`, redirections et source routing coupés, SYN cookies |
-| SSH | port 2222, root interdit, clés ed25519 uniquement, `AllowUsers`, 3 essais, forwarding désactivé |
+| SSH | port 2222, root interdit, connexion par clé ed25519, `AllowUsers`, 3 essais, forwarding désactivé |
 | Pare-feu | nftables `policy drop`, SSH limité à 10 nouvelles connexions/min, journalisation des rejets |
 | Force brute | Fail2ban sur SSH |
-| Comptes | `pam_pwquality` (12 caractères), sudo par rôles dans `/etc/sudoers.d/roles` |
+| Comptes | `pam_pwquality` (12 caractères), sudo par rôles dans `/etc/sudoers.d/roles`, commandes et arguments limités |
 | Stockage | LVM sur LUKS2, montage via `crypttab` / `fstab` |
 | Démarrage | GRUB protégé par mot de passe |
 | Noyau | ASLR complet, `kptr_restrict`, `dmesg_restrict` |
@@ -47,15 +47,24 @@ chain input {
 | ![Règles nftables](Images/3.2-nftables-Rules.png) | ![Fail2ban](Images/4.3-fail2ban-Status.png) |
 | Règles actives | Fail2ban en service |
 | ![LVM](Images/5.1-LVM-lsblk.png) | ![Lynis](Images/7.3-Lynis-Score.png) |
-| Volumes chiffrés | Score Lynis |
+| Volume chiffré monté | Second audit Lynis : 80 |
 
-Sortie brute de l'audit : [`docs/audit-lynis.txt`](docs/audit-lynis.txt). Les suggestions restantes et leur traitement sont dans le plan d'amélioration en fin de dossier.
+Sortie brute du premier audit (72) : [`docs/audit-lynis.txt`](docs/audit-lynis.txt). Le second (80) figure dans les captures. Les points restants et leur traitement sont dans le plan d'amélioration en fin de dossier.
+
+## Script
+
+`scripts/setup-server.sh` pose la base : SSH, nftables, Fail2ban, mots de passe et noyau. La clé SSH du compte doit être déposée avant.
+
+```bash
+sudo ./scripts/setup-server.sh <compte_admin>
+```
 
 ## Contenu du dépôt
 
 ```text
 index.html               dossier technique complet
-docs/audit-lynis.txt     sortie brute de l'audit Lynis
+scripts/setup-server.sh  script de déploiement
+docs/audit-lynis.txt     sortie brute du premier audit Lynis
 docs/enonce-tp-linux.txt énoncé et notes de travail
 Images/                  captures de chaque étape
 ```
