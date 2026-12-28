@@ -65,7 +65,6 @@ sudo ./scripts/setup-server.sh <compte_admin>
 index.html               dossier technique complet
 scripts/setup-server.sh  script de déploiement
 docs/audit-lynis.txt     sortie brute du premier audit Lynis
-docs/enonce-tp-linux.txt énoncé et notes de travail
 Images/                  captures de chaque étape
 ```
 
