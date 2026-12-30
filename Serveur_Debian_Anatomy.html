@@ -353,6 +353,16 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 @keyframes entre{from{opacity:0;transform:translateX(-8px)}}
 @media (max-width:900px){#lien-carte{left:10px;right:10px;width:auto;top:auto!important;bottom:10px}#lien-carte.haut{top:30px!important;bottom:auto}#lien-carte p{display:none}}
 @media (prefers-reduced-motion:reduce){#lien-svg .vu{stroke-dashoffset:0}#lien-svg .avenir,#lien-svg .bout{opacity:.55}*{animation:none!important;transition:none!important}}
+/* ===== bouton pause, le même dans tous les modes animés ===== */
+.anim-hdr{min-height:43px;gap:10px}.anim-status{margin-left:auto}
+.btn-pause{display:none;align-items:center;justify-content:center;gap:9px;min-width:124px;padding:6px 14px;background:var(--p);border:1px solid var(--p);border-radius:var(--r4);color:#06121a;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1px;cursor:pointer;flex-shrink:0;transition:background .2s,color .2s}
+.btn-pause svg{width:11px;height:11px;fill:currentColor}
+.btn-pause.pause{background:#eab308;border-color:#eab308}
+.btn-pause.pret{background:transparent;color:var(--p)}
+.btn-pause:focus-visible{outline:2px solid #eef4ff;outline-offset:2px}
+.fige .anim-area *,.fige .lc,.fige .lc *{animation-play-state:paused!important}
+.fige .rail-ici .sim-step-body{animation:none!important}
+@media (max-width:900px){.btn-pause{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;min-width:158px;padding:13px 20px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.6)}.btn-pause.pret{background:#0d0d1e}}
 </style>
 </head>
 <body>
@@ -393,6 +403,7 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
           <div class="anim-dot" id="sys-dot" style="background:var(--text3)"></div>
           <span id="sys-state">EN ATTENTE</span>
         </div>
+        <button class="btn-pause" id="anim-pause" onclick="animPause()" title="Barre d'espace"></button>
       </div>
       <div class="anim-canvas" id="anim-canvas">
         <div class="bus-vert"></div>
@@ -408,17 +419,16 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
         <div class="sim-rail" id="sim-rail"></div>
       </div>
       <div class="sim-controls" id="sim-controls" style="display:none">
-        <button class="btn btn-boot" id="sim-play" onclick="simPlay()">▶ Lecture</button>
         <button class="btn btn-step" onclick="simStop();simNext()">Étape suivante ▶</button>
-        <button class="btn btn-reset" onclick="resetSim()">↺ Rejouer ce scénario</button>
+        <button class="btn btn-reset" onclick="simStop();resetSim()">↺ Rejouer ce scénario</button>
       </div>
       <div class="theory-picker" id="theory-picker" style="display:none"></div>
       <div class="sim-rail-wrap" id="theory-rail-wrap" style="display:none">
         <div class="sim-rail" id="theory-rail"></div>
       </div>
       <div class="sim-controls" id="theory-controls" style="display:none">
-        <button class="btn btn-step" onclick="theoryHopNext()">Étape suivante ▶</button>
-        <button class="btn btn-reset" onclick="resetTheoryHop()">↺ Rejouer ce thème</button>
+        <button class="btn btn-step" onclick="thStop();theoryHopNext()">Étape suivante ▶</button>
+        <button class="btn btn-reset" onclick="thStop();resetTheoryHop()">↺ Rejouer ce thème</button>
       </div>
       <div class="theory-picker" id="puretheory-picker" style="display:none"></div>
       <div class="theory-content-wrap" id="puretheory-content-wrap" style="display:none"></div>
@@ -433,7 +443,6 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
       </div>
       <div class="sim-controls" id="cap-controls" style="display:none">
         <button class="btn btn-step" onclick="capPrev()" aria-label="Paquet précédent">◀</button>
-        <button class="btn btn-boot" id="cap-play" onclick="capPlay()">▶ Lecture</button>
         <button class="btn btn-step" onclick="capNext()">Paquet suivant ▶</button>
         <button class="btn btn-search" id="cap-view" onclick="capToggleView()">☰ Tableau</button>
         <button class="btn btn-reset" onclick="capReset()">↺ Rejouer</button>
@@ -697,7 +706,7 @@ function activateLayer(idx){
   document.getElementById('lc-'+it.id).classList.add('active');
   const s=document.getElementById('ls-'+it.id);
   if(s){s.textContent='OK';s.className='lc-status s-on';}
-  montreLiens(idx);
+  document.body.classList.remove('fige');bootT=0;montreLiens(idx);
   logMsg(it.lacune?'warn':'ok', `${ZONES[it.zone].name} — ${it.name} : ${it.sub}`);
   selectLayer(idx);
   document.getElementById('lc-'+it.id).scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -717,19 +726,19 @@ function startBoot(){
   setSysState('PARCOURS','#eab308');
   logMsg('data','════ DÉBUT DU PARCOURS — '+CFG.bus.split("— ").pop().toUpperCase()+' ════');
   setProcessing(0);
-  const spd=parseInt(document.getElementById('speed-sel').value)||1600;
-  autoTimer=setInterval(()=>{
-    activateLayer(bootStep);
-    bootStep++;
-    if(bootStep<ITEMS.length){
-      setProcessing(bootStep);
-    } else {
-      clearInterval(autoTimer);autoTimer=null;
-      bootStep=-1;
-      setSysState('TERMINÉ','#22c55e');
-      logMsg('ok','════ PARCOURS TERMINÉ — '+ITEMS.length+' '+CFG.unites+' passés en revue ════');
-    }
-  },spd);
+  bootT=0;bootHorloge();
+}
+function bootPas(){
+  activateLayer(bootStep);
+  bootStep++;
+  if(bootStep<ITEMS.length){
+    setProcessing(bootStep);
+  } else {
+    clearInterval(autoTimer);autoTimer=null;
+    bootStep=-1;
+    setSysState('TERMINÉ','#22c55e');
+    logMsg('ok','════ PARCOURS TERMINÉ — '+ITEMS.length+' '+CFG.unites+' passés en revue ════');
+  }
 }
 
 function stepNext(){
@@ -900,6 +909,70 @@ function simRun(){if(simA.raf)cancelAnimationFrame(simA.raf);simA.last=performan
   simA.raf=requestAnimationFrame(f);}
 function railAvance(id,i){const e=document.getElementById(id).children;if(i>0&&e[i-1])e[i-1].classList.add('rail-av');if(e[i]){e[i].classList.add('rail-ici');const w=document.getElementById(id).parentElement,y=e[i].offsetTop-w.offsetTop;if(y+90>w.scrollTop+w.clientHeight||y<w.scrollTop)w.scrollTo({top:Math.max(0,y-60),behavior:capStill()?'auto':'smooth'});}}
 
+// ============================================================
+// PAUSE : un seul bouton, au même endroit dans tous les modes animés
+// ============================================================
+const PAUSE_IC={marche:'<path d="M1 0h3v11H1zM7 0h3v11H7z"/>',pause:'<path d="M1 0l10 5.5L1 11z"/>',pret:'<path d="M1 0l10 5.5L1 11z"/>'};
+const PAUSE_TX={marche:'Pause',pause:'Reprendre',pret:'Lecture'};
+let pauseVu='';
+function majPause(){
+  const e=animEtat(),b=document.getElementById('anim-pause'),m=capActive||simActive||theoryActive,cle=e+'|'+m;
+  if(e!=='pause'&&!(e===null&&autoTimer===null&&bootStep>=0))document.body.classList.remove('fige');
+  if(cle===pauseVu)return;pauseVu=cle;
+  b.style.display=e?'inline-flex':'none';
+  if(e){b.className='btn-pause '+e;b.innerHTML='<svg viewBox="0 0 11 11" aria-hidden="true">'+PAUSE_IC[e]+'</svg>'+PAUSE_TX[e];}
+  if(m)setSysState(e==='marche'?'LECTURE':e==='pause'?'EN PAUSE':'EN ATTENTE',e==='marche'?'#22c55e':e==='pause'?'#eab308':'var(--text3)');
+  else if(e)setSysState(e==='marche'?'PARCOURS':'EN PAUSE',e==='marche'?'#eab308':'#06b6d4');
+}
+function animPause(){const e=animEtat();if(!e)return;if(e==='marche'){animFige();document.body.classList.add('fige');logMsg('info','Animation en pause');}else{document.body.classList.remove('fige');animReprend(e);}majPause();}
+setInterval(majPause,120);
+document.addEventListener('keydown',e=>{if(e.key!==' '||e.defaultPrevented||capActive||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|BUTTON|TEXTAREA|A)$/.test(e.target.tagName)||document.querySelector('.search-overlay.open,.modal-overlay.open')||!animEtat())return;e.preventDefault();animPause();});
+// parcours : une horloge que l'on peut arrêter puis reprendre au même instant
+let bootT=0,bootLast=0;
+function bootHorloge(){
+  if(autoTimer)clearInterval(autoTimer);bootLast=performance.now();
+  autoTimer=setInterval(()=>{const n=performance.now();bootT+=Math.min(1000,n-bootLast);bootLast=n;if(bootT>=(parseInt(document.getElementById('speed-sel').value)||1600)){bootT=0;bootPas();}},40);
+}
+function animEtat(){
+  const e=(o,fin)=>o.raf?'marche':o.t>0&&o.t<fin?'pause':'pret';
+  if(capActive)return capIdx>=0&&capA.plan?e(capA,capA.plan.end):null;
+  if(simActive)return simScnIdx>=0?e(simA,simA.end):null;
+  if(theoryActive)return theoryIdx>=0?e(thA,thA.end):null;
+  if(pureTheoryActive)return null;
+  return autoTimer?'marche':bootStep>=0?'pause':null;
+}
+function animFige(){
+  if(capActive){const p=capA.play;capStop();capA.memo=p;}
+  else if(simActive){const p=simA.play;simStop();simA.memo=p;}
+  else if(theoryActive){const p=thA.play;thStop();thA.memo=p;}
+  else{clearInterval(autoTimer);autoTimer=null;}
+}
+function animReprend(e){
+  const m=e==='pause';
+  if(capActive){if(m&&!capA.memo)capRun();else capPlay();}
+  else if(simActive){if(m&&!simA.memo)simRun();else simPlay();}
+  else if(theoryActive){if(m&&!thA.memo)thRun();else thPlay();}
+  else bootHorloge();
+}
+// mise en pratique : lecture automatique, le temps de lire chaque étape
+const thA={t:0,raf:0,last:0,play:false,end:0,memo:false};
+function thFin(){return 900+(thA.play?1500+THEORY[theoryIdx].app.hops[theoryHopIdx].explain.length*30:0);}
+function thStop(){if(thA.raf)cancelAnimationFrame(thA.raf);thA.raf=0;thA.play=false;}
+function thDebut(){thA.t=0;thA.end=thFin();thRun();}
+function thPlay(){
+  if(theoryIdx<0)return;
+  thA.play=true;const n=THEORY[theoryIdx].app.hops.length;
+  if(thA.t>=thA.end&&theoryHopIdx>=n-1){resetTheoryHop();return;}
+  if(thA.t>=thA.end){theoryHopNext();return;}
+  thA.end=thFin();thRun();
+}
+function thRun(){if(thA.raf)cancelAnimationFrame(thA.raf);thA.last=performance.now();
+  const f=now=>{const k=(parseInt(document.getElementById('speed-sel').value)||1600)/1600;thA.t+=Math.max(0,Math.min(80,now-thA.last))/k;thA.last=now;
+    if(thA.t<thA.end){thA.raf=requestAnimationFrame(f);return;}
+    thA.t=thA.end;thA.raf=0;if(!thA.play)return;
+    if(theoryHopIdx<THEORY[theoryIdx].app.hops.length-1)theoryHopNext();else{thA.play=false;logMsg('ok','Thème terminé');}};
+  thA.raf=requestAnimationFrame(f);}
+
 function escHtml(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
@@ -996,7 +1069,7 @@ function toggleTheory(){
       document.getElementById('info-panel').innerHTML=`<div class="ip-empty"><div class="ip-empty-icon">🧩</div>Choisis un thème ci-dessus<br><br><span style="font-size:9px;opacity:.5">Mise en pratique pas-à-pas<br>sur un réseau réel.</span></div>`;
     }
   } else {
-    theoryIdx=-1;theoryHopIdx=-1;
+    thStop();theoryIdx=-1;theoryHopIdx=-1;
     document.getElementById('theory-rail').innerHTML='';
     document.getElementById('info-panel').innerHTML=`<div class="ip-empty" id="ip-empty"><div class="ip-empty-icon">⬡</div>Sélectionne une brique<br>ou lance le parcours complet</div>`;
   }
@@ -1008,7 +1081,7 @@ function renderTheoryPicker(){
 }
 
 function startTheoryTopic(i){
-  theoryIdx=i;theoryHopIdx=0;
+  thStop();theoryIdx=i;theoryHopIdx=0;
   renderTheoryPicker();
   document.getElementById('theory-controls').style.display='flex';
   logMsg('data','════ APPLIQUÉ AU PROJET — '+THEORY[i].title+' ════');
@@ -1062,7 +1135,7 @@ function renderTheoryRail(){
 }
 
 function renderTheoryHopInfo(){
-  const t=THEORY[theoryIdx];railAvance('theory-rail',theoryHopIdx);
+  const t=THEORY[theoryIdx];railAvance('theory-rail',theoryHopIdx);thDebut();
   const h=t.app.hops[theoryHopIdx];
   const vClass=h.verdict==='ok'?'v-ok':h.verdict==='block'?'v-block':h.verdict==='issue'?'v-issue':'v-info';
   const vLabel=h.verdict==='ok'?'OK':h.verdict==='block'?'ÉCART':h.verdict==='issue'?'PROBLÈME':'INFO';
