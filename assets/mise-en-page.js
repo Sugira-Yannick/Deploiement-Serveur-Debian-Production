@@ -18,6 +18,7 @@
   var NAVRX = /^(navigation( du module)?|sommaire|table des mati[eè]res)$/i;
   var all = Array.prototype.filter.call(D.querySelectorAll('h2'), function (h) { return !h.closest(skip) && clean(h.textContent).length > 2; });
   if (!h1 || all.length < 2) return;
+  var ANAT = D.querySelector('a.acces-anatomy');
 
   /* icônes : les pictogrammes d'origine sont redessinés au trait, dans la palette du site */
   var IP = {
@@ -193,6 +194,11 @@
   D.head.appendChild(f);
 
   var COMMON = [
+    /* accès à l'Anatomy du dépôt */
+    '#nx4 .acces-anatomy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:center;margin:30px 0 0;padding:20px 22px;background:#080812;border:1px solid #1d1d3a;border-radius:6px;color:#9fb0c2;text-decoration:none;transition:border-color .15s}#nx4 .acces-anatomy:hover,#nx4 .acces-anatomy:focus-visible{border-color:#4af2c8;outline:none}',
+    '.aa-t{font:700 20px/1.25 Orbitron,sans-serif;color:#eef4ff}.aa-d{grid-column:1;font:500 17px/1.4 Rajdhani,sans-serif}.aa-go{grid-column:2;grid-row:1/3;padding:12px 16px;border-radius:4px;background:#4af2c8;color:#080812;font:700 16px/1 Rajdhani,sans-serif;white-space:nowrap}',
+    '.aa-z{grid-column:1/-1;display:flex;gap:3px;margin-top:10px}.aa-z i{height:5px;border-radius:1px;background:var(--c)}',
+    '@media(max-width:700px){#nx4 .acces-anatomy{grid-template-columns:minmax(0,1fr);padding:18px}.aa-go{grid-column:1;grid-row:auto;justify-self:start;margin-top:8px}}',
     '.nq-ic,html .nx-body .nq-ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;margin:0 .32em 0 .05em;color:var(--ic,var(--zt,#0d0d1e))!important;background:none!important;padding:0!important;flex:none}.nq-ic svg{display:block;width:100%!important;height:100%!important;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;overflow:visible}',
     '.nx-body ul>li.nq-lic:not(svg *){padding-left:2px!important}.nx-body ul>li.nq-lic::before{display:none!important}',
     '.nx-body [class*="version-content"]:not(svg *){display:block!important}.nx-body [class*="version-tab"]{cursor:pointer}',
@@ -461,7 +467,7 @@
   if (!PROJ) {
     var nb = sections.length, last = sections[nb - 1].name;
     app.innerHTML = '<aside class="nq-rail"><div class="nq-rail-top"><div class="nq-badge">' + esc(line) + '</div><div class="nq-l">Ligne ' + esc(line) + '<b>' + esc(title.length > 60 ? title.slice(0, 58) + '…' : title) + '</b></div></div><div class="nq-map"></div>' +
-      '<div class="nq-rail-bot">Station <b class="nq-pos">1</b> sur ' + nb + ' · acquises <b class="nq-nacq">0</b><br>Terminus : <b>' + esc(last) + '</b><br>' + (REV ? 'Révisé le <b>' + REV + '</b><br>' : '') + '<a href="' + PORTAIL + '">Portail</a> · <a href="' + GH + '">Source</a></div></aside>' +
+      '<div class="nq-rail-bot">Station <b class="nq-pos">1</b> sur ' + nb + ' · acquises <b class="nq-nacq">0</b><br>Terminus : <b>' + esc(last) + '</b><br>' + (REV ? 'Révisé le <b>' + REV + '</b><br>' : '') + (ANAT ? '<a href="' + esc(ANAT.getAttribute('href')) + '">Anatomy</a> · ' : '') + '<a href="' + PORTAIL + '">Portail</a> · <a href="' + GH + '">Source</a></div></aside>' +
       '<main class="nq-page"><div class="nq-page-in"><div class="nq-top"><div class="nq-k">' + esc((kicker || 'Cours') + ' · ligne ' + line) + '</div><h1>' + esc(title) + '</h1>' + (subtitle ? '<div class="nq-s">' + esc(subtitle) + '</div>' : '') +
       '<div class="nq-strip"></div><div class="nq-meta"></div></div></div></main>';
     var map = app.querySelector('.nq-map'), inn = app.querySelector('.nq-page-in'), strip = app.querySelector('.nq-strip');
@@ -752,6 +758,7 @@
   D.addEventListener('click', function () { setTimeout(heal, 80); });
   addEventListener('load', function () { setTimeout(heal, 1500); });
   if (window.MutationObserver) new MutationObserver(function () { clearTimeout(purge.t); purge.t = setTimeout(purge, 60); }).observe(B, { childList: true, subtree: true });
+  if (ANAT) { var anc = app.querySelector(PROJ ? '.nq-cover-l .nq-idx' : '.nq-top .nq-strip'); if (anc) anc.before(ANAT); }
   B.appendChild(app); R.classList.add('nx4', PROJ ? 'nx4-projet' : 'nx4-cours');
 
   function onScroll() {
